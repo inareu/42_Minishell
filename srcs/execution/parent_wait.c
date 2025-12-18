@@ -6,7 +6,7 @@
 /*   By: kmoraga <kmoraga@student.42vienna.com>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/01 15:43:08 by creuther          #+#    #+#             */
-/*   Updated: 2024/05/27 15:55:19 by kmoraga          ###   ########.fr       */
+/*   Updated: 2024/05/29 15:06:08 by kmoraga          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ void	parent_wait(t_data *data)
 	int	i;
 
 	i = 0;
-	while (i < (data->childn->cnt_childn))
+	while (i < data->childn->cnt_childn && data->childn->pids[i] > 0)
 	{
 		if (waitpid(data->childn->pids[i], &data->childn->exit_state, 0) == -1)
 			write(2, "minishell: waitpid error\n", 25);

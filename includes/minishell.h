@@ -6,7 +6,7 @@
 /*   By: kmoraga <kmoraga@student.42vienna.com>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/01 15:43:08 by creuther          #+#    #+#             */
-/*   Updated: 2024/05/28 20:11:23 by kmoraga          ###   ########.fr       */
+/*   Updated: 2024/05/29 22:54:16 by kmoraga          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,8 +16,11 @@
 # define PROMPT "\033[1;32m>minishell$\033[0m "
 
 # define BUFFER_SIZE 1000
+# define ACTIVE 1
+# define IGNORE 2
+# define DEFAULT 3
+# define HEREDOC 4
 
-# include "../srcs/utils/get_next_line/get_next_line.h"
 # include <errno.h>
 # include <fcntl.h>
 # include <readline/history.h>
@@ -111,7 +114,7 @@ typedef struct s_data
 	int				env_len;
 	t_error			err_code;
 	t_free			free_code;
-	int				exit_code;
+	long			exit_code;
 	t_token			*tokens;
 	t_child			*childn;
 	int				token_num;
@@ -207,18 +210,19 @@ int					do_export_loop(t_data *data, char *var, int i);
 void				sort_env_case(t_data *data);
 int					write_error(char *str1, char *str2, char *str3,
 						int exit_code);
-void				create_env_var(t_data *data, int arg_num);
+void				create_env_var(t_data *data, int arg_num, char *arg);
 void				write_env(char *str);
 char				**cpy_envi(char **env_cpy);
 int					replace_var_env(t_data *data, char *arg);
 int					free_ar(char *ar);
 void				free_two(char *var, char *ar);
+void				sort_env_case2(t_data *data, char **env_cpy, int i);
 
 // env
 void				put_env(t_data *data);
 
 // pwd
-void				get_pwd(void);
+void				get_pwd(t_data *data);
 
 // exit
 void				ft_exit(t_data *data);
@@ -236,7 +240,7 @@ void				update_env_vars(t_data *data, char *old_pwd, char *new_pwd);
 
 // unset
 void				ft_unset(t_data *data);
-void				unset_env(t_data *data, int arg_num);
+void				unset_env(t_data *data, int arg_num, char *for_pwd);
 void				unset_env2(t_data *data, char *arg, char **env, int i);
 
 // echo.c
@@ -333,7 +337,6 @@ void				*ft_memmove(void *dest, const void *src, size_t n);
 char				**ft_split(char const *s, char c);
 char				*ft_strnjoin(char *s1, char *s2, int len2);
 char				*ft_strndup(char *src, int len);
-char				*ft_strtrim(char const *s1, char const *set);
 int					ft_strncmp(const char *s1, const char *s2, size_t n);
 
 // error.c
@@ -351,7 +354,7 @@ void				reinit_data(t_data *data);
 void				free_args2(char **args, int *cnt, int i);
 
 // signals.c
-void				init_signals(void);
+void				init_signals(int sig);
 void				handle_eof(t_data *data);
 void				handle_sigint_heredoc(int sig);
 

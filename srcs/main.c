@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: creuther <creuther@student.42.fr>          +#+  +:+       +#+        */
+/*   By: kmoraga <kmoraga@student.42vienna.com>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/22 12:38:23 by kmoraga           #+#    #+#             */
-/*   Updated: 2024/05/29 21:36:38 by creuther         ###   ########.fr       */
+/*   Updated: 2024/05/29 23:00:40 by kmoraga          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,17 +63,8 @@ t_data	*init_data(char **envp)
 void	read_input(t_data **data)
 {
 	char	*line;
-	char	*tmp;
 
-	if (isatty(fileno(stdin)))
-		line = readline(PROMPT);
-	else
-	{
-		tmp = get_next_line(fileno(stdin));
-		line = ft_strtrim(tmp, "\n");
-		free(tmp);
-	}
-	// line = readline(PROMPT);
+	line = readline(PROMPT);
 	if (!line)
 		handle_eof((*data));
 	if (*line)
@@ -94,10 +85,11 @@ int	main(int ac, char **av, char **env)
 	if (!data)
 		return (1);
 	shlvl(data);
-	init_signals();
 	while (1)
 	{
+		init_signals(ACTIVE);
 		read_input(&data);
+		init_signals(IGNORE);
 		data->free_code = NO_FREE;
 		if (data->err_code == ER_NO)
 			data->tokens = tokenizer(data);

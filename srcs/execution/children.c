@@ -6,7 +6,7 @@
 /*   By: kmoraga <kmoraga@student.42vienna.com>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/01 15:43:08 by creuther          #+#    #+#             */
-/*   Updated: 2024/05/25 14:21:07 by kmoraga          ###   ########.fr       */
+/*   Updated: 2024/05/29 15:52:30 by kmoraga          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,13 +41,14 @@ void	child_creation(t_data *data)
 		data->childn->pids[child_id] = fork();
 		if (!data->childn->pids[child_id])
 		{
+			init_signals(DEFAULT);
 			child_routine(data, child_id);
 			break ;
 		}
-		else if (data->childn->pids[child_id] == -1)
+		else if (data->childn->pids[child_id] < 0)
 		{
 			input_error(data, 0, 10, "minishell: No child processes\n");
-			exit(0);
+			return ;
 		}
 		child_id++;
 	}

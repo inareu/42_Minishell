@@ -48,12 +48,12 @@ int	check_expand(t_data *data)
 {
 	if (data->tokens->delim == REDIR_H && has_quotes(data->tokens->cmd) == 1)
 		data->tokens->quotes = 1;
-	data = remove_quotes(data->tokens->cmd, data);
 	if (check_expand_var(data->tokens->cmd))
 	{
 		expand_cmd(data->tokens, data->env, data->exit_code);
 		return (1);
 	}
+	data = remove_quotes(data->tokens->cmd, data);
 	if (data->tokens->args_num != 0)
 	{
 		if (check_expand_args(data->tokens->args) == 1)
@@ -68,11 +68,10 @@ int	check_expand(t_data *data)
 
 int	check_fd(t_token *move)
 {
-	if ((move)->delim == 6 || (move)->delim == 7 || (move)->delim == 8
-		|| (move)->delim == 9)
+	if (move->delim == 6 || move->delim == 7 || move->delim == 8
+		|| move->delim == 9)
 	{
-		if ((move)->cmd[0] == '&' && (move)->cmd[1] >= '0'
-			&& (move)->cmd[1] <= '9')
+		if (move->cmd[0] == '&' && move->cmd[1] >= '0' && move->cmd[1] <= '9')
 			return (1);
 	}
 	return (0);

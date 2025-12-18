@@ -6,7 +6,7 @@
 /*   By: kmoraga <kmoraga@student.42vienna.com>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/25 11:17:45 by kmoraga           #+#    #+#             */
-/*   Updated: 2024/05/28 15:57:38 by kmoraga          ###   ########.fr       */
+/*   Updated: 2024/05/29 22:20:53 by kmoraga          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,15 +19,26 @@ void	sort_env_case(t_data *data)
 
 	env_cpy = ft_calloc_norm(data->env_len + 1, sizeof(char *));
 	if (!env_cpy)
+	{
+		data->exit_code = 1;
 		return ;
+	}
 	i = 0;
 	while (i < data->env_len)
 	{
 		env_cpy[i] = ft_strdup(data->env[i]);
 		if (!env_cpy[i])
+		{
+			data->exit_code = 1;
 			return (free(env_cpy));
+		}
 		i++;
 	}
+	sort_env_case2(data, env_cpy, i);
+}
+
+void	sort_env_case2(t_data *data, char **env_cpy, int i)
+{
 	env_cpy[i] = NULL;
 	env_cpy = cpy_envi(env_cpy);
 	i = 0;
@@ -37,16 +48,17 @@ void	sort_env_case(t_data *data)
 	while (env_cpy[++i])
 		free(env_cpy[i]);
 	free(env_cpy);
-	return ;
+	data->exit_code = 0;
 }
 
 int	do_export_loop(t_data *data, char *var, int i)
 {
 	var = ft_strchr_before_c(data->tokens->args[i], '=');
-	if (var[0] == '\0')
+	if (!var || var[0] == '\0')
 	{
 		input_error(data, 0, 1, "export: not a valid identifier\n");
-		free(var);
+		if (var)
+			free(var);
 		return (1);
 	}
 	else if (!ft_isalnum(var[ft_strlen(var) - 1]))
@@ -58,7 +70,7 @@ int	do_export_loop(t_data *data, char *var, int i)
 	else if (var != NULL)
 	{
 		if (replace_var_env(data, data->tokens->args[i]) == 0)
-			create_env_var(data, i);
+			create_env_var(data, i, NULL);
 		free(var);
 	}
 	return (0);
@@ -106,29 +118,4 @@ char	**cpy_envi(char **env_cpy)
 		}
 	}
 	return (env_cpy);
-}
-
-void	write_env(char *str)
-{
-	char	*var;
-	char	*value;
-
-	var = NULL;
-	value = NULL;
-	var = ft_strchr_before_c(str, '=');
-	if (!var)
-		return ;
-	value = ft_strchr_after_c(str, '=');
-	write(STDOUT_FILENO, "declare -x ", 11);
-	write(STDOUT_FILENO, var, ft_strlen(var));
-	if (value)
-	{
-		write(STDOUT_FILENO, "=\"", 3);
-		write(STDOUT_FILENO, value, ft_strlen(value));
-		write(STDOUT_FILENO, "\"\n", 2);
-	}
-	else
-		write(STDOUT_FILENO, "\n", 1);
-	if (var)
-		free(var);
 }
